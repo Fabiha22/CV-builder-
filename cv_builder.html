@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CV Builder</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 900px; margin: 40px auto; background: #f9f9f9; padding: 20px; }
+    label { display: block; margin-top: 15px; font-weight: bold; }
+    input, textarea, select { width: 100%; padding: 8px; margin-top: 5px; border-radius: 4px; border: 1px solid #ccc; }
+    button { margin-top: 20px; padding: 12px 20px; background: #007bff; border: none; color: white; cursor: pointer; border-radius: 5px; }
+    #cv-preview { background: white; padding: 20px; margin-top: 30px; box-shadow: 0 0 8px rgba(0,0,0,0.1); }
+    #cv-preview h1 { margin-bottom: 10px; border-bottom: 2px solid #007bff; padding-bottom: 5px; }
+    #cv-preview section { margin-bottom: 15px; }
+    #cv-preview section h2 { color: #007bff; margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+
+  <h1>CV Builder</h1>
+
+  <label for="cv-template">Select CV Template</label>
+  <select id="cv-template">
+    <option value="">-- Choose a template --</option>
+    <option value="research">Research-based CV</option>
+    <option value="technical">Technical CV</option>
+    <option value="international">International CV</option>
+  </select>
+
+  <form id="cv-form"></form>
+
+  <button id="generate-btn" disabled>Generate & Save as PDF</button>
+
+  <div id="cv-preview" style="display:none;"></div>
+
+  <!-- html2pdf.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <script>
+    const cvTemplate = document.getElementById('cv-template');
+    const cvForm = document.getElementById('cv-form');
+    const generateBtn = document.getElementById('generate-btn');
+    const cvPreview = document.getElementById('cv-preview');
+
+    const templates = {
+      research: [
+        { label: 'Full Name', name: 'name', type: 'text' },
+        { label: 'Research Interests', name: 'interests', type: 'textarea' },
+        { label: 'Publications', name: 'publications', type: 'textarea' },
+        { label: 'Conference Presentations', name: 'conferences', type: 'textarea' }
+      ],
+      technical: [
+        { label: 'Full Name', name: 'name', type: 'text' },
+        { label: 'Programming Languages', name: 'languages', type: 'textarea' },
+        { label: 'Technical Projects', name: 'projects', type: 'textarea' },
+        { label: 'Certifications', name: 'certifications', type: 'textarea' }
+      ],
+      international: [
+        { label: 'Full Name', name: 'name', type: 'text' },
+        { label: 'International Experience', name: 'experience', type: 'textarea' },
+        { label: 'Languages Spoken', name: 'languages', type: 'textarea' },
+        { label: 'Visa/Work Authorization Info', name: 'visa', type: 'textarea' }
+      ]
+    };
+
+    cvTemplate.addEventListener('change', () => {
+      cvForm.innerHTML = '';
+      cvPreview.style.display = 'none';
+      generateBtn.disabled = true;
+
+      const selected = cvTemplate.value;
+      if (!selected) return;
+
+      templates[selected].forEach(field => {
+        const label = document.createElement('label');
+        label.textContent = field.label;
+        label.setAttribute('for', field.name);
+
+        let input;
+        if (field.type === 'textarea') {
+          input = document.createElement('textarea');
+          input.rows = 4;
+        } else {
+          input = document.createElement('input');
+          input.type = field.type;
+        }
+
+        input.id = field.name;
+        input.name = field.name;
+        input.required = true;
+
+        cvForm.appendChild(label);
+        cvForm.appendChild(input);
+      });
+
+      generateBtn.disabled = false;
+    });
+
+    generateBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+
+      // Validate form
+      if (!cvForm.checkValidity()) {
+        alert('Please fill all fields.');
+        return;
+      }
+
+      const data = {};
+      new FormData(cvForm).forEach((val, key) => data[key] = val.trim());
+
+      // Generate preview HTML based on template
+      let html = `<h1>${data.name}</h1>`;
+
+      switch(cvTemplate.value) {
+        case 'research':
+          html += `<section><h2>Research Interests</h2><p>${data.interests.replace(/\n/g, '<br>')}</p></section>`;
+          html += `<section><h2>Publications</h2><p>${data.publications.replace(/\n/g, '<br>')}</p></section>`;
+          html += `<section><h2>Conference Presentations</h2><p>${data.conferences.replace(/\n/g, '<br>')}</p></section>`;
+          break;
+
+        case 'technical':
+          html += `<section><h2>Programming Languages</h2><p>${data.languages.replace(/\n/g, '<br>')}</p></section>`;
+          html += `<section><h2>Technical Projects</h2><p>${data.projects.replace(/\n/g, '<br>')}</p></section>`;
+          html += `<section><h2>Certifications</h2><p>${data.certifications.replace(/\n/g, '<br>')}</p></section>`;
+          break;
+
+        case 'international':
+          html += `<section><h2>International Experience</h2><p>${data.experience.replace(/\n/g, '<br>')}</p></section>`;
+          html += `<section><h2>Languages Spoken</h2><p>${data.languages.replace(/\n/g, '<br>')}</p></section>`;
+          html += `<section><h2>Visa / Work Authorization</h2><p>${data.visa.replace(/\n/g, '<br>')}</p></section>`;
+          break;
+      }
+
+      cvPreview.innerHTML = html;
+      cvPreview.style.display = 'block';
+
+      // Export to PDF
+      html2pdf().from(cvPreview).set({
+        margin: 0.5,
+        filename: `${data.name.replace(/\s+/g, '_')}_CV.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+      }).save();
+    });
+  </script>
+</body>
+</html>

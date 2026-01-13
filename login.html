@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login - CV Builder</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body style="display: flex; align-items: center; justify-content: center; height: 100vh; background: #f2f2f2;">
+  <div class="login-box" style="background: white; padding: 40px; border-radius: 10px; box-shadow: 0 4px 16px rgba(0,0,0,0.2); width: 100%; max-width: 400px;">
+    <h2 style="text-align: center; margin-bottom: 20px;">Login</h2>
+    <form id="login-form">
+      <input type="email" id="email" placeholder="Email" required style="width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 5px;">
+      <input type="password" id="password" placeholder="Password" required style="width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 5px;">
+      <button type="submit" style="width: 100%; padding: 10px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer;">Login</button>
+    </form>
+
+    <p style="text-align: right; margin-top: 10px;">
+      <a href="#" id="forgot-password" style="color: #007bff;">Forgot Password?</a>
+    </p>
+
+    <hr style="margin: 20px 0;">
+
+    <button id="google-login" style="width: 100%; padding: 10px; background: #db4437; color: white; border: none; border-radius: 5px; cursor: pointer;">
+      Sign in with Google
+    </button>
+  </div>
+
+  <script type="module">
+    import { auth } from './firebase-config.js';
+    import {
+      signInWithEmailAndPassword,
+      sendPasswordResetEmail,
+      GoogleAuthProvider,
+      signInWithPopup
+    } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+    const loginForm = document.getElementById('login-form');
+    const googleBtn = document.getElementById('google-login');
+    const forgotPassword = document.getElementById('forgot-password');
+
+    // Email/Password login
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        alert('Login successful!');
+        window.location.href = 'dashboard.html';
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    // Google login
+    googleBtn.addEventListener('click', async () => {
+      const provider = new GoogleAuthProvider();
+      try {
+        await signInWithPopup(auth, provider);
+        alert('Login with Google successful!');
+        window.location.href = 'dashboard.html';
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+
+    // Forgot password
+    forgotPassword.addEventListener('click', async () => {
+      const email = prompt("Enter your email to receive reset link:");
+      if (email) {
+        try {
+          await sendPasswordResetEmail(auth, email);
+          alert("Password reset email sent!");
+        } catch (err) {
+          alert(err.message);
+        }
+      }
+    });
+  </script>
+</body>
+</html>
